@@ -1,51 +1,16 @@
-# Chatify
+# Chatify: multi-user chat, file transfer and simulated calls
 
-A multi-user chat platform built on raw Python sockets: group rooms, private
-messages, file transfer, and simulated voice and video calls, with built-in
-network measurements. It was made for the CSC-203 Computer Networks Complex
-Computing Problem (CCP), Part D.
-
+Python socket prototype for the CSC-203 Computer Networks CCP (Part D).
 It needs **Python 3.9 or newer** and nothing from pip.
 
-![The Chatify desktop client during a video call](docs/screenshot.png)
-
-## Features
-
-| What it does | Transport |
+| What it does | How |
 | --- | --- |
 | Group rooms: create, join, leave, broadcast | TCP 5050 |
-| One-to-one private messages and a live user list | TCP 5050 |
+| One-to-one private messages, live user list | TCP 5050 |
 | Text, document, image and video files, checked with SHA-256 | TCP 5051 |
 | Simulated voice (64 kbps) and video (0.96 Mbps) calls | UDP 5052 |
-| RTT, throughput, UDP loss and jitter logging | CSV files in `logs/` |
-| Desktop GUI (Tkinter) and a terminal client | |
-
-## Why it works this way
-
-On a slow office link, a large file transfer can ruin a voice call. Chatify
-gives each kind of traffic its own channel:
-
-- **Chat and files use separate TCP connections.** Both must arrive complete,
-  but a chat message should not wait behind file data that is already queued.
-- **Calls use UDP.** A late voice packet is useless, so nothing is resent.
-  Sequence numbers and timestamps measure loss and jitter instead.
-
-![Architecture: three channels between client and server](docs/architecture.png)
-
-Every TCP message starts with a 16-byte header that gives its type and length.
-The exact layout is documented at the top of `protocol.py`.
-
-## Quick start on one computer
-
-```
-git clone https://github.com/M-Farjad/Chatify.git
-cd Chatify
-python server.py
-python client.py        (in a second terminal; repeat for more users)
-```
-
-Use the server address `127.0.0.1`. On Linux and macOS the command may be
-`python3`. For several devices, follow the steps below.
+| RTT, throughput and UDP loss logging | CSV files in `logs/` |
+| Bonus: desktop GUI | Tkinter |
 
 ## 1. Start the server (one laptop)
 
@@ -106,7 +71,7 @@ python -m unittest discover -s tests -v
 ```
 
 There are 64 tests and they take about a minute. The IDs in the names (P1, R1, F1, U1, M1, T1 ...) are
-listed in `tests/test_chatify.py`.
+explained in the report.
 
 ## 6. Benchmark on your own devices (report section D2)
 
@@ -123,21 +88,6 @@ averages and writes every run to `benchmark_results.csv`. To imitate the
 
 `testbed/` (Linux, root) rebuilds the exact 3-hop path of question A2 on one
 machine. This is what the emulated results in the report used.
-
-### Measured results
-
-Averages of five runs with a 50 MB file on an **emulated** 100 / 10 / 100 Mbps
-path. These are not Wi-Fi measurements.
-
-| Condition | RTT (ms) | File time (s) | Voice loss (%) | Video loss (%) | Voice jitter (ms) |
-| --- | --: | --: | --: | --: | --: |
-| Idle | 9.5 | - | - | - | - |
-| File only | 103.8 | 41.07 | - | - | - |
-| Call only | 9.5 | - | 0.00 | 0.00 | 0.1 |
-| File + call | 96.8 | 46.05 | 0.13 | 0.31 | 7.7 |
-| File + call, calls given priority | 107.8 | 46.07 | 0.00 | 0.00 | 0.5 |
-
-Theory predicts 41.10 s for the file alone. The raw data is in `results/`.
 
 ## 7. Files
 
